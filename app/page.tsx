@@ -10,8 +10,8 @@ const products: Product[] = [
   { id: 3, name: "Nourish Hair Elixir", brand: "ROOT & RITUAL", price: 26, category: "Haircare", image: "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=900&q=85", tag: "CLEAN BEAUTY" },
   { id: 4, name: "Sculpt & Glow Tint", brand: "FORME STUDIO", price: 29, category: "Makeup", image: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=900&q=85", tag: "NEW" },
   { id: 5, name: "Rosewater Reset Mist", brand: "ÉCLAT BOTANICALS", price: 21, category: "Skincare", image: "https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=900&q=85", tag: "DAILY RITUAL" },
-  { id: 6, name: "Silk Finish Lip Oil", brand: "FORME STUDIO", price: 18, category: "Makeup", image: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=900&q=85", tag: "STAFF PICK" },
-  { id: 7, name: "Body Polish Ritual", brand: "ROOT & RITUAL", price: 24, category: "Bodycare", image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85", tag: "SPA AT HOME" },
+  { id: 6, name: "Silk Finish Lip Oil", brand: "FORME STUDIO", price: 18, category: "Makeup", image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=900&q=85", tag: "STAFF PICK" },
+  { id: 7, name: "Body Polish Ritual", brand: "ROOT & RITUAL", price: 24, category: "Bodycare", image: "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=900&q=85", tag: "SPA AT HOME" },
   { id: 8, name: "Overnight Repair Cream", brand: "SOFT THEORY", price: 44, category: "Skincare", image: "https://images.unsplash.com/photo-1570194065650-d99fb4bedf0a?auto=format&fit=crop&w=900&q=85", tag: "NIGHT CARE" },
 ];
 const categories = ["All", "Skincare", "Makeup", "Haircare", "Bodycare"];
@@ -40,8 +40,9 @@ export default function Home() {
 
   useEffect(() => {
     const nodes = Array.from(document.querySelectorAll<HTMLElement>(".reveal-on-scroll"));
+    const revealAll = () => nodes.forEach((node) => node.classList.add("is-visible"));
     if (!("IntersectionObserver" in window)) {
-      nodes.forEach((node) => node.classList.add("is-visible"));
+      revealAll();
       return;
     }
     const observer = new IntersectionObserver((entries) => {
@@ -53,7 +54,8 @@ export default function Home() {
       });
     }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
     nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
+    const fallback = window.setTimeout(revealAll, 900);
+    return () => { observer.disconnect(); window.clearTimeout(fallback); };
   }, [filter, search]);
 
   useEffect(() => {
@@ -79,6 +81,7 @@ export default function Home() {
 
   return (
     <main className="storefront-root">
+      <style>{`.reveal-on-scroll,.product-card.reveal-on-scroll{animation:emerald-reveal-safety .01s ease 1.6s forwards !important}@keyframes emerald-reveal-safety{to{opacity:1;transform:translate3d(0,0,0)}}@media (prefers-reduced-motion:reduce){.reveal-on-scroll,.product-card.reveal-on-scroll{animation:none !important;opacity:1 !important;transform:none !important}}`}</style>
       <div className="announcement">A little something extra — complimentary shipping on orders over $75</div>
       <header className="header">
         <div className="container header-inner">
@@ -140,7 +143,7 @@ export default function Home() {
       </section>
       <section className="story-section reveal-on-scroll" id="story"><div className="container story-inner"><p className="eyebrow"><Leaf size={15} /> A SOFTER KIND OF BEAUTY</p><h2>Good ingredients.<br /><em>Good intentions.</em></h2><p>Beauty should feel like care, not a chore. We bring together thoughtful essentials for the little rituals that make you feel more like yourself.</p><a href="#shop" className="text-link">Find your ritual <ArrowRight size={16} /></a></div></section>
       <footer className="footer"><div className="container footer-inner"><a className="logo" href="#">emerald<span>.</span></a><p>Thoughtful beauty for everyday rituals.</p><span>© {new Date().getFullYear()} Emerald Beauty. Prices in USD.</span></div></footer>
-      {cartOpen && <div className="cart-backdrop" onClick={() => setCartOpen(false)}><aside className="cart-drawer" onClick={(event) => event.stopPropagation()}><div className="cart-header"><h2>Your bag ({count})</h2><button className="icon-button" onClick={() => setCartOpen(false)} aria-label="Close bag"><X size={20} /></button></div>{count === 0 ? <p className="empty-state">Your bag is waiting for something lovely.</p> : <><div className="cart-items">{products.filter((p) => cart[p.id]).map((p) => <div className="cart-item" key={p.id}><img src={p.image} alt="" onError={(event) => { const img = event.currentTarget; img.onerror = null; img.src = "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=300&q=80"; }} /><div><strong>{p.name}</strong><p>{money(p.price)} × {cart[p.id]}</p><button onClick={() => setCart((previous) => ({ ...previous, [p.id]: Math.max(0, (previous[p.id] || 0) - 1) }))}>Remove one</button></div></div>)}</div><div className="cart-total"><span>Subtotal</span><strong>{money(total)}</strong></div><p className="checkout-note">Checkout will be enabled when payment setup is added.</p></>}</aside></div>}
+      {cartOpen && <div className="cart-backdrop" onClick={() => setCartOpen(false)}><aside className="cart-drawer" onClick={(event) => event.stopPropagation()}><div className="cart-header"><h2>Your bag ({count})</h2><button className="icon-button" onClick={() => setCartOpen(false)} aria-label="Close bag"><X size={20} /></button></div>{count === 0 ? <p className="empty-state">Your bag is waiting for something lovely.</p> : <><div className="cart-items">{products.filter((p) => cart[p.id]).map((p) => <div className="cart-item" key={p.id}><img src={p.image} alt="" onError={(event) => { const img = event.currentTarget; img.onerror = null; img.src = "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=300&q=80"; }} /><div><strong>{p.name}</strong><p>{money(p.price)} × {cart[p.id]}</p><button onClick={() => setCart((previous) => ({ ...previous, [p.id]: Math.max(0, (previous[id] || 0) - 1) }))}>Remove one</button></div></div>)}</div><div className="cart-total"><span>Subtotal</span><strong>{money(total)}</strong></div><p className="checkout-note">Checkout will be enabled when payment setup is added.</p></>}</aside></div>}
     </main>
   );
 }
